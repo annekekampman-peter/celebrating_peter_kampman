@@ -1,0 +1,112 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celebrating Peter Kampman</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #181714; color: #f6eee0; }
+body { margin: 0 auto; max-width: 78rem; padding: 2rem 1rem; text-align: center; }
+h1 { font: 400 clamp(2rem, 6vw, 4rem) Georgia, serif; margin: 0 0 1.5rem; }
+figure { margin: 0; }
+img { display: block; width: 100%; height: min(65vh, 50rem); object-fit: contain; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .65rem; margin: 1rem 0; }
+button { background: #28241f; color: inherit; border: 1px solid #a1988b; border-radius: .3rem; padding: .65rem 1rem; font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+#viewer:fullscreen { background: #181714; display: grid; align-content: center; }
+#viewer:fullscreen img { height: 84vh; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Celebrating Peter Kampman</h1>
+<section id="viewer" aria-label="Photo slideshow" hidden>
+  <figure><img id="photo" alt=""></figure>
+  <div class="controls">
+    <button id="previous" type="button">Previous</button>
+    <button id="play" type="button">Play</button>
+    <button id="next" type="button">Next</button>
+    <button id="fullscreen" type="button">Full screen</button>
+    <span id="counter"></span>
+  </div>
+</section>
+<section id="empty">
+  <p>Choose photos to preview the slideshow on this device.</p>
+  <label for="files">Choose photos</label>
+  <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>
+</section>
+<template id="published-photos">
+  {% assign files = site.static_files | sort: "path" %}
+  {% for file in files %}
+    {% assign folder = file.path | slice: 0, 8 %}
+    {% assign extension = file.extname | downcase %}
+    {% assign root_path = file.name | prepend: "/" %}
+    {% if folder == '/photos/' or file.path == root_path %}
+      {% case extension %}
+        {% when '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif' %}
+          <span data-src="{{ file.path | relative_url | uri_escape | escape }}"></span>
+      {% endcase %}
+    {% endif %}
+  {% endfor %}
+</template>
+<script>
+const element = id => document.getElementById(id);
+const viewer = element('viewer');
+const photo = element('photo');
+const play = element('play');
+const fullscreen = element('fullscreen');
+let photos = Array.from(element('published-photos').content.querySelectorAll('[data-src]'),
+  item => item.dataset.src).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+let current = 0;
+let timer = null;
+function show(index) {
+  current = (index + photos.length) % photos.length;
+  photo.src = photos[current];
+  photo.alt = 'Photo ' + (current + 1);
+  element('counter').textContent = (current + 1) + ' / ' + photos.length;
+}
+function openSlideshow() {
+  viewer.hidden = false;
+  element('empty').hidden = true;
+  fullscreen.hidden = !viewer.requestFullscreen;
+  show(0);
+}
+function togglePlay() {
+  if (timer === null) {
+    timer = setInterval(() => show(current + 1), 5000);
+    play.textContent = 'Pause';
+  } else {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+  }
+}
+element('previous').onclick = () => show(current - 1);
+element('next').onclick = () => show(current + 1);
+play.onclick = togglePlay;
+fullscreen.onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await viewer.requestFullscreen();
+};
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
+document.addEventListener('keydown', event => {
+  if (viewer.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === 'ArrowLeft') show(current - 1);
+  if (event.key === 'ArrowRight') show(current + 1);
+});
+element('files').addEventListener('change', event => {
+  const selected = Array.from(event.target.files);
+  if (!selected.length) return;
+  selected.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  photos = selected.map(file => URL.createObjectURL(file));
+  openSlideshow();
+});
+if (photos.length) openSlideshow();
+</script>
+</body>
+</html>
