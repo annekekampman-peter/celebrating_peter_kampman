@@ -17,7 +17,8 @@ img { display: block; width: 100%; height: min(65vh, 50rem); object-fit: contain
 button { background: #28241f; color: inherit; border: 1px solid #a1988b; border-radius: .3rem; padding: .65rem 1rem; font: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 #viewer:fullscreen { background: #181714; display: grid; align-content: center; }
-#viewer:fullscreen img { height: 84vh; }
+#viewer:fullscreen img { height: 100vh; }
+#viewer:fullscreen .controls { display: none; }
 [hidden] { display: none !important; }
 nav { display: flex; justify-content: center; gap: 1.25rem; margin-bottom: 2rem; }
 nav a { color: inherit; }
