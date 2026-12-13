@@ -19,9 +19,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 #viewer:fullscreen { background: #181714; display: grid; align-content: center; }
 #viewer:fullscreen img { height: 84vh; }
 [hidden] { display: none !important; }
+nav { display: flex; justify-content: center; gap: 1.25rem; margin-bottom: 2rem; }
+nav a { color: inherit; }
 </style>
 </head>
 <body>
+<nav aria-label="Site"><a href="./" aria-current="page">Slideshow</a> <a href="about.html">About Peter</a></nav>
 <h1>Celebrating Peter Kampman</h1>
 <section id="viewer" aria-label="Photo slideshow" hidden>
   <figure><img id="photo" alt=""></figure>
@@ -106,7 +109,10 @@ element('files').addEventListener('change', event => {
   photos = selected.map(file => URL.createObjectURL(file));
   openSlideshow();
 });
-if (photos.length) openSlideshow();
+if (photos.length) {
+  openSlideshow();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) togglePlay();
+}
 </script>
 </body>
 </html>
